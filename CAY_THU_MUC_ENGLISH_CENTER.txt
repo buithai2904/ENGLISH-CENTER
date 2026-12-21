@@ -1,0 +1,121 @@
+CAU TRUC THU MUC DU AN ENGLISH-CENTER
+=====================================
+
+english-center/
+|-- package-lock.json                         # Khoa phien ban dependency npm o thu muc goc; khong co package.json goc
+|-- PHAN_TICH_THIET_KE_HE_THONG.txt            # Tai lieu mo ta kien truc, nghiep vu va luong hoat dong he thong
+|-- README.md                                 # Huong dan cai dat/chay du an va tong hop tinh nang
+|-- client/                                   # Ung dung web React, dung Vite de phat trien va build
+|   |-- index.html                            # HTML goc duoc Vite dung de nap ung dung React
+|   |-- package.json                          # Khai bao dependency va lenh dev/build/preview frontend
+|   |-- package-lock.json                     # Khoa phien ban dependency npm cua frontend
+|   |-- vite.config.js                        # Cau hinh plugin React, cong 5173 va proxy API sang backend
+|   |-- src/
+|   |   |-- api.js                            # Ham goi API chung, gui token va xu ly loi HTTP
+|   |   |-- App.jsx                           # Khai bao route va bao ve trang theo vai tro
+|   |   |-- auth.jsx                          # Context dang nhap, khoi phuc session va kiem tra quyen
+|   |   |-- cookie.js                         # Ham ho tro cookie/trang thai hien popup khuyen mai
+|   |   |-- main.jsx                          # Diem khoi dong React, Router va AuthProvider
+|   |   |-- schedule.js                       # Ham xu ly/tinh toan du lieu lich hoc dung chung
+|   |   |-- styles.css                        # CSS giao dien va quy tac responsive toan trang
+|   |   |-- components/                       # Cac thanh phan giao dien dung lai
+|   |   |   |-- ContactForm.jsx                # Form gui thong tin lien he
+|   |   |   |-- EnrollmentForm.jsx             # Form dang ky nhap hoc cho hoc sinh
+|   |   |   |-- Layout.jsx                     # Khung trang, dieu huong, header/footer va thong ke luot xem
+|   |   |   |-- PromoPopup.jsx                 # Popup quang cao lop hoc va luong dang ky lien quan
+|   |   |   |-- Stars.jsx                      # Hien thi/chon muc danh gia bang sao  --DONT FOCUS
+|   |   |-- pages/                            # Cac trang chinh cua ung dung web
+|   |       |-- About.jsx                     # Trang gioi thieu va thong tin lien he trung tam
+|   |       |-- Admin.jsx                     # Khung trang quan tri va cac tab nghiep vu admin
+|   |       |-- Attendance.jsx                # Giao dien diem danh theo lop va ngay hoc
+|   |       |-- ClassDetail.jsx               # Trang chi tiet mot lop, noi dung, anh va danh gia
+|   |       |-- Home.jsx                      # Trang chu, danh sach lop va noi dung gioi thieu
+|   |       |-- Login.jsx                     # Form dang nhap tai khoan
+|   |       |-- TeacherLessons.jsx            # Nhat ky bai day cua giao vien    --DONT FOCUS
+|   |       |-- TeacherProfile.jsx             # Ho so ca nhan cua giao vien/tro giang  ----DONT FOCUS
+|   |       |-- TeacherSchedule.jsx            # Lich day tuan va cap nhat trang thai buoi hoc
+|   |       |-- admin/                        # Cac man hinh con trong khu vuc quan tri
+|   |           |-- AdminAttendance.jsx        # Admin xem va quan ly diem danh
+|   |           |-- AdminClasses.jsx           # Tao/sua lop, hoc sinh va noi dung trang lop
+|   |           |-- AdminModeration.jsx        # Duyet dang ky nhap hoc va quan ly noi dung cho duyet
+|   |           |-- AdminPayroll.jsx           # Tong hop tien cong theo nhan su/lop/thang
+|   |           |-- AdminPlacement.jsx         # Xep hoc sinh va phan cong nhan su vao lop
+|   |           |-- AdminSchedule.jsx          # Lich toan trung tam va quan ly phan cong day thay
+|   |           |-- AdminTeacherLessons.jsx     # Admin xem nhat ky bai day cua giao vien
+|   |           |-- AdminTuition.jsx           # Tong hop hoc phi va cap nhat trang thai da thu/chua thu
+|   |-- dist/                                 # Tep frontend da build, sinh tu ma nguon client/src
+|       |-- index.html                        # HTML dau vao cua ban frontend da build
+|       |-- assets/
+|           |-- background_home-pJZfYyWq.png  # Anh nen trang chu trong ban build
+|           |-- homepage1-aZXclv6G.jpg        # Anh trang chu da xu ly ten/hash khi build
+|           |-- homepage2-C62hpC-E.jpg        # Anh trang chu da xu ly ten/hash khi build
+|           |-- homepage3-D3BPXfuJ.jpg        # Anh trang chu da xu ly ten/hash khi build
+|           |-- homepage4-CKuey2Pr.jpg        # Anh trang chu da xu ly ten/hash khi build
+|           |-- homepage5-pndxZ9aa.jpg        # Anh trang chu da xu ly ten/hash khi build
+|           |-- index-DNWPOjRN.css            # CSS da toi uu va dong goi cho ban build
+|           |-- index-IfPCfXKt.js             # JavaScript da dong goi cho ban build
+|           |-- pop_up_home-C3TQRLyO.png      # Anh popup da dong goi cho ban build
+|-- database/                                 # Schema va cac migration co so du lieu MySQL
+|   |-- schema.sql                            # Tao database/bang va nap mot so du lieu mau
+|   |-- migrations/
+|       |-- 001_enrollment_requests.sql       # Them bang yeu cau dang ky nhap hoc
+|       |-- 002_teacher_monthly_class_rates.sql # Them muc tien cong theo thang, nhan su va lop
+|       |-- 003_one_class_per_student.sql     # Dieu chinh rang buoc moi hoc sinh thuoc toi da mot lop
+|       |-- 004_teacher_profile_and_lessons.sql # Them thong tin ho so va bang nhat ky bai day
+|       |-- 005_lesson_plan_week_and_unit.sql # Them tuan hoc va unit cho noi dung bai day
+|       |-- 006_student_tuition_payments.sql  # Them trang thai thanh toan hoc phi theo hoc sinh/thang
+|       |-- 007_class_tuition_catalog.sql     # Them/cap nhat du lieu danh muc hoc phi lop
+|       |-- 008_class_page_content.sql        # Them du lieu noi dung va hinh anh trang chi tiet lop
+|       |-- 009_weekly_class_schedule.sql     # Them lich hoc lap theo thu trong tuan
+|       |-- 010_multiple_class_weekdays.sql   # Ho tro mot lop hoc vao nhieu thu trong tuan
+|       |-- 011_class_schedule_substitutions.sql # Them phan cong giao vien day thay theo buoi
+|       |-- 012_normalize_class_data.sql      # Chuan hoa du lieu lop, hoc sinh va trang thai buoi hoc
+|       |-- 013_student_enrollment_age.sql    # Them tuoi hoc sinh vao yeu cau dang ky
+|-- figures/                                  # Anh nguon dung cho trang chu va giao dien web
+|  
+|-- mobile/                                   # Ung dung Android/iOS React Native bang Expo, hien mo website qua WebView
+|   |-- .gitignore                            # Quy tac bo qua tep build va file rieng cua mobile
+|   |-- AGENTS.md                             # Huong dan/quy uoc lam viec cho ma nguon mobile
+|   |-- App.js                                # Man hinh WebView, xu ly nut Back va cau hinh URL web
+|   |-- app.json                              # Cau hinh Expo, icon, orientation va metadata ung dung
+|   |-- index.js                              # Diem vao dang ky component goc cua ung dung Expo
+|   |-- LICENSE                               # Thong tin dieu khoan su dung ma nguon mobile
+|   |-- package.json                          # Dependency va lenh chay ung dung Expo
+|   |-- package-lock.json                     # Khoa phien ban dependency npm cua mobile
+|   |-- .claude/
+|   |   |-- settings.json                     # Cau hinh bo tro cho moi truong/cong cu Claude trong mobile
+|   |-- .expo/                                # Metadata Expo duoc tao khi chay phat trien
+|   |   |-- devices.json                      # Thong tin thiet bi Expo da ket noi tren may nay
+|   |   |-- README.md                         # Ghi chu ve thu muc metadata Expo
+|   |-- assets/                               # Bieu tuong va anh khoi dong cua ung dung mobile
+|       |-- android-icon-background.png       # Lop nen cua adaptive icon Android
+|       |-- android-icon-foreground.png       # Lop tien canh cua adaptive icon Android
+|       |-- android-icon-monochrome.png       # Phien ban don sac cua icon Android
+|       |-- favicon.png                      # Favicon khi chay ban web cua Expo
+|       |-- icon.png                         # Icon chinh cua ung dung
+|       |-- splash-icon.png                  # Hinh hien thi tren man hinh khoi dong
+|-- server/                                   # Backend Node.js/Express va cac API
+|   |-- .env                                  # Bien moi truong ket noi database/cau hinh server; khong ghi gia tri vao day
+|   |-- package.json                          # Dependency va lenh chay API, seed tai khoan mau
+|   |-- package-lock.json                     # Khoa phien ban dependency npm cua backend
+|   |-- src/
+|       |-- auth.js                           # Ma hoa/xac minh mat khau va middleware xac thuc/phan quyen
+|       |-- db.js                             # Tao va cau hinh pool ket noi MySQL
+|       |-- index.js                          # Tao Express app, gan middleware/router va chay may chu API
+|       |-- seed.js                           # Tao du lieu/tai khoan mau ban dau  
+|       |-- utils.js                          # Ham tien ich dung chung trong backend
+|       |-- routes/                           # Cac nhom endpoint API
+|           |-- admin.js                      # API quan tri lop, hoc sinh, lich, tai chinh va noi dung
+|           |-- attendance.js                # API doc/ghi diem danh theo lop va ngay
+|           |-- auth.js                       # API dang nhap, dang xuat va thong tin session
+|           |-- public.js                     # API cong khai ve lop, dang ky, lien he va thong ke
+|           |-- teacher.js                    # API lich day, ho so va nhat ky giao vien
+
+GHI CHU KIEM KE
+---------------
+- Cac anh trong figures/ duoc mo ta theo ten tep va vi tri su dung; nhom tep
+  co hau to "(1)" co ten tuong tu anh khong co hau to va co ve la ban trung lap.
+- Thu muc client/node_modules va metadata noi bo mobile/.git khong duoc mo rong
+  thanh danh sach tung tep ben trong tai lieu nay.
+- Cac file trong client/dist la tep dau ra co ten co the thay doi sau moi lan
+  build; co the tao lai tu ma nguon frontend.

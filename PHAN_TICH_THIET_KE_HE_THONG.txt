@@ -1,0 +1,621 @@
+PHAN TICH VA THIET KE HE THONG
+Website va ung dung Android Trung tam Anh ngu co Thu
+Phien ban tai lieu: cap nhat theo ma nguon hien tai
+
+======================================================================
+1. TOM TAT VA PHAM VI
+======================================================================
+
+He thong la ung dung quan ly trung tam Anh ngu, gom website React, API
+Node.js/Express, co so du lieu MySQL va mot ung dung Android viet bang
+React Native/Expo. Ung dung Android hien la vo WebView mo website; cac
+man hinh va nghiep vu chinh van do website thuc hien.
+
+He thong dap ung cac nhom nghiep vu:
+- Cong khai thong tin trung tam, lop hoc, anh lop va lo trinh hoc.
+- Tiep nhan dang ky hoc, binh luan/danh gia va lien he cua phu huynh.
+- Quan tri lop, hoc sinh, nhan su, lich hoc, giao vien day thay.
+- Diem danh tung buoi, theo doi hoc phi va tong hop tien cong.
+- Giao vien xem lich theo tuan, diem danh va ghi nhat ky chuong trinh day.
+
+Tai lieu mo ta hanh vi va mo hinh duoc doc tu ma nguon hien tai, khong
+phai thiet ke tuong lai. Lo trinh hoc tren trang chu la noi dung tinh
+trong client/src/pages/Home.jsx, khong duoc quan tri qua database/API.
+
+======================================================================
+2. KIEN TRUC TONG THE
+======================================================================
+
+2.1. So do thanh phan
+
+Trinh duyet web / WebView Android
+        |
+        | React SPA, React Router, fetch JSON /api/*
+        v
+Client React 18 + Vite
+        |
+        | Dev: Vite proxy /api -> http://localhost:4000
+        | Deploy: can cau hinh host/reverse proxy phu hop
+        v
+Express API (Node.js, ES modules)
+        |
+        | mysql2/promise, pool ket noi toi da 10
+        v
+MySQL 8 - english_center
+
+Anh dai dien giao vien va anh trang lop duoc luu trong cac cot BLOB
+cua MySQL. Client nhan anh dai dien duoi dang data URL; anh trang lop
+duoc phuc vu qua endpoint binary rieng.
+
+2.2. Client web
+
+- client/src/main.jsx khoi tao React, BrowserRouter va AuthProvider.
+- client/src/App.jsx khai bao cac route cong khai va route theo vai tro.
+- client/src/components/Layout.jsx chua dieu huong, header/footer, dang
+  xuat va gui thong ke luot xem cho cac trang cong khai.
+- client/src/api.js la lop goi API chung, tu them Bearer token va chuyen
+  loi HTTP/ket noi thanh loi hien thi cho giao dien.
+- client/src/auth.jsx khoi phuc nguoi dung dang nhap qua /auth/me, luu
+  token trong localStorage va chan trang theo vai tro.
+- client/src/pages va client/src/pages/admin chua cac man hinh nghiep vu.
+- Vite chay mac dinh tai cong 5173 va proxy /api toi cong 4000 trong moi
+  truong phat trien.
+
+2.3. Backend
+
+- server/src/index.js tao Express app, doc JSON toi da 3 MB, xu ly CORS,
+  gan router va tra loi 404/loi 500.
+- Router duoc gan tai /api/auth, /api/attendance, /api/admin,
+  /api/teacher va /api (public).
+- server/src/auth.js xu ly hash/xac minh mat khau va middleware
+  requireAuth/requireAdmin.
+- server/src/db.js tao MySQL pool theo DB_HOST, DB_USER, DB_PASSWORD,
+  DB_NAME; mac dinh ket noi localhost/database english_center.
+- server/src/utils.js co wrapper async va mot so ham validate/format.
+- Cac truy van dung parameter binding cho gia tri dau vao; mot so luong
+  nghiep vu nhieu bang su dung transaction.
+
+2.4. Ung dung Android
+
+- mobile/App.js dung SafeAreaView va react-native-webview de mo URL web.
+- Cho phep JavaScript, DOM storage va cookies; nut Back Android quay lai
+  lich su dieu huong WebView neu co.
+- URL hien tai duoc hardcode la http://192.168.1.6:5173, phu hop kiem
+  thu trong mang LAN, khong phai dia chi production.
+- Ung dung khong co model nghiep vu/API native rieng; giao dien, dang
+  nhap va luu token van theo luong cua website trong WebView.
+
+======================================================================
+3. ACTOR VA PHAM VI QUYEN
+======================================================================
+
+Khach/phu huynh:
+- Xem trang chu, gioi thieu, cac lop va noi dung chi tiet tung lop.
+- Gui dang ky hoc (bao gom tuoi hoc sinh), binh luan/danh gia, lien he.
+- Khong can tai khoan.
+
+Tai khoan user (giao vien/tro giang):
+- Xem lich cac lop duoc gan va cac buoi duoc giao day thay.
+- Diem danh hoc sinh trong lop duoc phan cong tai dung ngay hoc.
+- Cap nhat trang thai buoi hoc thanh Da day hoac Hoan.
+- Cap nhat ho so ca nhan va quan ly nhat ky chuong trinh day.
+
+Tai khoan admin:
+- Quan ly noi dung lop, ngay/gio/phong hoc, anh trang lop va lop quang cao.
+- Tao hoc sinh, xep hoc sinh vao lop, phan cong nhan su.
+- Duyet/tuchoi dang ky, xem/xoa binh luan, xem lien he.
+- Xem lich day toan trung tam, phan cong/gỡ giao vien day thay va sua trang
+  thai buoi hoc.
+- Xem/ghi diem danh; tong hop hoc phi va cap nhat da thu/chua thu.
+- Cai dat tien cong theo thang cho tung nhan su/lop va xem nhat ky bai day.
+
+Quyen duoc kiem tra o ca hai lop:
+- Client dung RequireRole de an/chan route va yeu cau dang nhap.
+- API yeu cau Bearer token hop le qua sessions; route Admin yeu cau role
+  admin; route giao vien yeu cau role user.
+- Route diem danh kiem tra phan cong lop hoac phan cong day thay theo ngay.
+- Chan route tren client khong thay the cho kiem tra quyen tai backend.
+
+======================================================================
+4. USE CASES CHINH
+======================================================================
+
+UC-01 - Xem thong tin trung tam va lop hoc
+Actor: Khach/phu huynh.
+Luot chay: Mo trang chu -> client lay danh sach lop tu GET /api/classes.
+Mo /lop/:id -> lay noi dung lop, anh va binh luan qua cac API public.
+Ket qua: Khach xem gioi thieu, lich, hoc phi/buoi, giao vien hien thi va
+noi dung lop. Lo trinh hoc va mot so noi dung trang chu la noi dung tinh
+trong source frontend.
+
+UC-02 - Gui dang ky nhap hoc
+Actor: Phu huynh.
+Luot chay: Dien lop, ten hoc sinh, tuoi, ten phu huynh va dien thoai ->
+POST /api/classes/:id/enrollment-requests -> backend validate va ghi
+enrollment_requests voi status pending.
+Ket qua: Moi yeu cau cho admin xu ly; viec gui form chua tao hoc sinh.
+Tuoi moi phai la so nguyen tu 1 den 100. Du lieu cu co the chua tuoi
+(NULL) de bao toan ban ghi lich su.
+
+UC-03 - Duyet hoac tu choi dang ky
+Actor: Admin.
+Luot chay: Xem danh sach dang cho -> chon Duyet/Tu choi. Duyet khoa yeu
+cau pending trong transaction, tao students voi thong tin hoc sinh/phu
+huynh, gan students.class_id theo lop dang ky va cap nhat request thanh
+approved. Tu choi cap nhat status rejected.
+Ket qua: Hoc sinh chi duoc tao khi admin duyet; du lieu duyet duoc gom
+trong transaction.
+
+UC-04 - Gui lien he
+Actor: Khach/phu huynh.
+Luot chay: Gui ten, email va noi dung -> POST /api/contacts -> validate
+va luu contacts. Admin doc danh sach qua /api/admin/contacts.
+Ket qua: Trung tam nhan duoc thong tin lien he. Hien tai giao dien/API
+quan tri chua co thao tac xoa lien he.
+
+UC-05 - Gui binh luan/danh gia lop
+Actor: Khach/phu huynh.
+Luot chay: Gui ten, email, noi dung va diem 1-5 -> POST
+/api/classes/:id/comments -> luu comments -> hien thi cong khai ngay.
+Admin co the xem va xoa binh luan.
+Ket qua: Khong co buoc duyet truoc khi binh luan hien thi.
+
+UC-06 - Dang nhap va dang xuat
+Actor: Giao vien/tro giang/admin.
+Luot chay: POST /api/auth/login tim user theo username, xac minh mat khau
+voi scrypt hash, tao token ngau nhien 32 byte va luu sessions het han sau
+7 ngay. Client luu token trong localStorage va gui Authorization:
+Bearer <token>. GET /api/auth/me xac minh session khi khoi dong lai;
+logout xoa session server va token client.
+Ket qua: User vao cac man giao vien; admin vao trang quan tri.
+
+UC-07 - Xem lich day tuan va phan cong day thay
+Actor: Admin va giao vien.
+Luot chay: Admin mo tab Lich day, chon tuan; GET /api/admin/schedule
+tao cac ngay hoc tu lich lap theo thu. Admin co the gan/gỡ giao vien day
+thay theo tung class_id + session_date. Giao vien tai GET
+/api/teacher/schedule?week=... de xem lop minh duoc gan va buoi duoc giao
+day thay.
+Quy tac: Tuan duoc tinh tu thu Hai den Chu nhat. Trang thai va phan cong
+thay doi duoc luu theo ngay cu the trong class_sessions. Buoi giao thay
+hien cho giao vien duoc giao, khong hien nhu buoi thuong cua giao vien
+chinh trong lich cua giao vien do.
+Ket qua: Admin quan sat lich toan trung tam; tung giao vien chi xem lich
+duoc phan cong.
+
+UC-08 - Xac nhan buoi hoc
+Actor: Giao vien duoc phan cong.
+Luot chay: Tren tung buoi trong /lich-day, giao vien chon Da day hoac
+Hoan -> PUT /api/teacher/schedule/:classId/:sessionDate.
+Quy tac: Giao vien khong the chon Not taught; trang thai ban dau la
+not_taught. Backend xac nhan ngay do thuoc lich lop va giao vien la giao
+vien duoc gan hoac giao vien day thay cua ngay do.
+Ket qua: Admin thay trang thai tren lich toan trung tam va co the ghi de
+thanh not_taught, postponed hoac taught.
+
+UC-09 - Diem danh hoc sinh
+Actor: Giao vien duoc phan cong hoac admin.
+Luot chay: Giao vien mo nut Diem danh ngay trong buoi tren lich; admin
+vao trang diem danh, chon lop/ngay. Client lay danh sach students va
+attendance hien co qua GET /api/attendance/classes/:id?date=..., sau do
+gui PUT cung endpoint voi trang thai tung hoc sinh.
+Trang thai hoc sinh: present (co mat), absent (vang), excused (co phep).
+Backend yeu cau moi hoc sinh trong lop co trang thai hop le va upsert theo
+lop/hoc sinh/ngay. Goi lai cung ngay se sua ban ghi da ghi.
+Quyen: Admin xem moi lop; user chi xem lop trong class_staff, tru ngay
+da co giao vien thay thi chi giao vien thay duoc truy cap diem danh cua
+buoi do.
+
+UC-10 - Quan ly lop va xep hoc sinh/nhan su
+Actor: Admin.
+Luot chay: Tao/sua lop voi ten, giao vien hien thi, hoc phi/buoi, mo ta,
+anh, cac thu hoc, gio bat dau/ket thuc, phong 1-3 va tuy chon quang cao.
+Ngay hoc duoc luu trong class_schedule_days; gio/phong nam tren classes.
+Admin co the tao hoc sinh truc tiep, bo hoc sinh khoi lop, hoac xep nhieu
+hoc sinh va nhan su qua luong placement.
+Quy tac: Moi hoc sinh chi co mot lop hien tai qua students.class_id;
+staff co the duoc gan vao nhieu lop.
+
+UC-11 - Quan ly hoc phi va trang thai thu
+Actor: Admin.
+Luot chay: Chon thang/lop -> GET /api/admin/tuition tong hop so buoi
+present theo hoc sinh va nhan voi classes.fee_per_session. Trang thai
+paid/unpaid duoc doc/ghi trong tuition_payments theo hoc sinh/thang.
+Ket qua: Hoc phi tinh tu so buoi co mat va don gia hien tai cua lop;
+thong tin da thu/chua thu la trang thai, khong phai so tien giao dich.
+
+UC-12 - Tinh tien cong
+Actor: Admin.
+Luot chay: Chon thang -> GET /api/admin/payroll lay cac cap nhan su/lop,
+so ngay co ban ghi diem danh va muc tien cong. Admin ghi muc tien cong
+theo thang qua PUT /api/admin/payroll/rates.
+Quy tac: Tien cong la muc co dinh moi thang cho tung cap lop/nhan su;
+so buoi la thong tin tham khao, khong duoc nhan voi don gia moi buoi.
+
+UC-13 - Nhat ky chuong trinh day va ho so giao vien
+Actor: Giao vien/admin.
+Luot chay: User cap nhat ho so qua /api/teacher/profile; quan ly nhat ky
+qua /api/teacher/lessons. Moi nhat ky co ngay, tuan, chuong trinh, unit,
+bai hoc, noi dung chinh va tu vung. Admin xem theo thang qua
+/api/admin/teacher-lessons.
+Quyen: User chi tao/sua/xoa nhat ky cua chinh minh va lop duoc gan.
+
+UC-14 - Popup lop quang cao va dang ky
+Actor: Khach trang chu.
+Luot chay: PromoPopup kiem tra cookie home_promo_seen; neu chua co thi
+lay /api/promo va /api/classes, hien form co danh sach lop. Lop quang cao
+duoc chon mac dinh; nguoi dung co the chon lop khac. Cookie duoc ghi
+trong 1 ngay khi popup hien/duoc dong.
+Ghi chu: AD_DELAY_MS hien bang 0, do do popup khong doi mot phut nhu mo
+ta trong README.
+
+======================================================================
+5. PIPELINE XU LY DU LIEU
+======================================================================
+
+5.1. Request API thong thuong
+
+1. Nguoi dung thao tac tren React page/component trong browser/WebView.
+2. Component goi api() trong client/src/api.js.
+3. Client tao JSON request, them Authorization Bearer neu co token.
+4. Trong dev, Vite chuyen /api sang Express cong 4000.
+5. Express chuyen request vao router; middleware auth/role chay truoc
+   handler nghiep vu.
+6. Handler validate du lieu va truy van MySQL qua pool; dung parameter
+   binding; thao tac nhieu bang quan trong co the dung transaction.
+7. Express tra JSON/status. Loi async duoc dua den error middleware; loi
+   500 duoc ghi console va phan hoi thong diep tong quat.
+8. Client cap nhat React state va hien ket qua/loi.
+
+5.2. Pipeline dang nhap
+
+Form dang nhap
+ -> POST /api/auth/login
+ -> SELECT user theo username
+ -> verifyPassword (scrypt)
+ -> tao token random va ghi sessions, expires_at = 7 ngay
+ -> tra token/user
+ -> localStorage
+ -> cac request sau gui Bearer token
+ -> requireAuth tim session chua het han va gan req.user
+
+5.3. Pipeline dang ky hoc
+
+Form trang lop/popup
+ -> validate giao dien co ban
+ -> POST /api/classes/:id/enrollment-requests
+ -> backend validate ten, tuoi, dien thoai va lop ton tai
+ -> INSERT enrollment_requests(status=pending)
+ -> Admin xem danh sach dang cho
+ -> Approve: transaction tao students + gan class_id + cap nhat request
+ -> Reject: cap nhat request status=rejected
+
+5.4. Pipeline lich lop va day thay
+
+Admin khai bao thu hoc trong class_schedule_days, cung gio/phong tren
+classes
+ -> GET lich tuan tinh cac ngay cu the tu thu trong tuan ISO
+ -> doc class_sessions theo (class_id, session_date)
+ -> hien trang thai va giao vien thay neu co
+ -> Admin gan/gỡ thay hoac sua status
+ -> giao vien duoc gan xem lich va cap nhat taught/postponed
+ -> Admin doc lai cung nguon class_sessions
+
+Lich la lich lap theo thu; he thong tao ngay hoc cho tuan duoc xem. Khong
+can tao truoc moi ban ghi class_sessions cho tat ca ngay tuong lai; bang
+nay luu trang thai va thong tin day thay theo tung ngay co thay doi.
+
+5.5. Pipeline diem danh den hoc phi
+
+Chon lop/ngay
+ -> lay students.class_id va attendance cua ngay
+ -> danh dau present/absent/excused
+ -> kiem tra du hoc sinh co trang thai
+ -> upsert attendance theo (class_id, student_id, period_date)
+ -> tong hop theo thang
+ -> so buoi present * classes.fee_per_session
+ -> doc/ghi paid/unpaid rieng trong tuition_payments
+
+5.6. Pipeline xep lop
+
+Admin chon lop, staff va danh sach student
+ -> backend kiem tra lop/staff/student
+ -> transaction khoa lop va student can thiet
+ -> khong cho student dang thuoc lop khac
+ -> cap nhat students.class_id va INSERT IGNORE class_staff
+ -> commit, tra ket qua xep lop
+
+======================================================================
+6. MO HINH DU LIEU VA QUAN HE
+======================================================================
+
+users
+- Tai khoan dang nhap, password_hash, full_name, role (admin/user).
+- Luu tuoi, trinh do, dien thoai va anh profile (photo_data, MIME).
+
+sessions
+- Token dang nhap, user_id, expires_at; xoa cascade khi user bi xoa.
+
+classes
+- Noi dung lop cong khai, teacher_name hien thi, schedule, description,
+  fee_per_session, gallery_columns, is_promoted.
+- Cac truong day hoc gom gio bat dau/ket thuc va room_number.
+- Co truong day_of_week cu/tuong thich; lich nhieu ngay chinh duoc luu
+  trong class_schedule_days.
+
+class_schedule_days
+- Danh sach thu lap hang tuan cua lop, khoa chinh (class_id, day_of_week).
+- Xoa lop thi xoa cac ngay lich tuong ung.
+
+class_sessions
+- Trang thai tung buoi (not_taught/postponed/taught), giao vien thay,
+  nguoi cap nhat trang thai/phan cong, thoi diem tao/cap nhat.
+- Khoa chinh (class_id, session_date); trang thai va thay duoc gom cung
+  mot bang thay vi cac bang lich cu.
+
+class_page_images
+- Anh gioi thieu lop (mime_type, image_data BLOB), thuoc mot lop.
+
+students
+- Ho so hoc sinh, tuoi, ten/so dien thoai phu huynh, class_id hien tai.
+- class_id NULL khi chua xep lop/da bo khoi lop; FK xoa lop se SET NULL.
+
+enrollment_requests
+- Yeu cau cua phu huynh, class_id, ten/tuoi hoc sinh, thong tin phu
+  huynh, status pending/approved/rejected, created_at.
+- age nullable trong schema de giu du lieu cu; yeu cau moi bat buoc tuoi.
+
+class_staff
+- Bang lien ket nhan su-lop, khoa chinh (class_id, user_id).
+- Moi nhan su co the duoc gan nhieu lop va mot lop co the co nhieu nhan su.
+
+teacher_monthly_class_rates
+- Muc tien cong theo (class_id, user_id, month_start).
+- FK ghep den class_staff, nen muc cong gan voi phan cong nhan su/lop.
+
+attendance
+- Trang thai tung hoc sinh/lop/ngay, nguoi ghi va updated_at.
+- Unique (class_id, student_id, period_date); status present/absent/excused.
+
+tuition_payments
+- Trang thai thu tien theo (student_id, month_start): paid/unpaid.
+- Khong luu so tien thuc thu.
+
+teacher_lessons
+- Nhat ky day theo giao vien, lop, ngay, tuan, chuong trinh/unit/bai hoc,
+  noi dung chinh va tu vung.
+
+comments
+- Binh luan/danh gia lop, ten/email/noi dung/rating 1-5.
+
+contacts
+- Thong tin lien he gui tu website: ten, email, noi dung, ngay tao.
+
+site_stats
+- Tong luot xem website, mot dong id=1.
+
+Quan he chinh:
+- users 1-N sessions.
+- classes 1-N class_schedule_days, class_sessions, class_page_images.
+- classes N-N users thong qua class_staff.
+- students N-1 classes qua students.class_id (toi da mot lop hien tai).
+- students 1-N attendance va tuition_payments.
+- class_staff 1-N teacher_monthly_class_rates.
+- users/classes 1-N teacher_lessons.
+- classes 1-N enrollment_requests va comments.
+- class_sessions co the tham chieu user day thay, nguoi cap nhat va nguoi
+  phan cong.
+
+Bang enrollments, tuition_catalog, class_schedule_statuses va
+class_schedule_substitutions la cac bang cu da duoc gop boi migration
+012; khong phai bang trong mo hinh hien tai. Hoc phi/buoi nam tai
+classes.fee_per_session; lop hien tai nam tai students.class_id; trang
+thai va giao vien day thay nam tai class_sessions.
+
+======================================================================
+7. QUY TAC NGHIEP VU VA CONG THUC
+======================================================================
+
+- Hoc sinh moi dang ky khong duoc them vao danh sach lop truoc khi Admin
+  duyet.
+- Moi hoc sinh chi co mot class_id hien tai; database FK va backend bao ve
+  viec gan vao lop.
+- class_staff la nguon phan quyen cua giao vien; teacher_name tren classes
+  la ten hien thi tren noi dung lop.
+- Lich mot lop co the chon nhieu thu trong tuan, nhung gio bat dau, gio
+  ket thuc va phong hien duoc khai bao chung cho tat ca cac thu cua lop.
+- So phong hop le tu 1 den 3; gio ket thuc phai sau gio bat dau.
+- Giao vien chi duoc cap nhat trang thai buoi cua lop minh duoc gan, hoac
+  buoi duoc Admin giao day thay cho dung ngay.
+- Diem danh bat buoc co mot trang thai hop le cho moi hoc sinh trong lop.
+- Hoc phi = so ban ghi attendance present trong thang * hoc phi/buoi
+  hien tai cua lop. Trang thai thu tien duoc luu rieng.
+- Tien cong la muc co dinh theo thang cho moi cap nhan su/lop; so buoi
+  hien tren man hinh duoc dem theo ngay lop co ban ghi attendance.
+- Anh profile va anh lop duoc nhan o JPEG/PNG/WebP, gioi han 2 MB moi anh,
+  luu trong MySQL BLOB.
+- Popup dung cookie browser 1 ngay; khong gan voi session tai khoan.
+- Comments hien thi cong khai ngay sau khi gui; admin co the xoa.
+
+======================================================================
+8. RANH GIOI API
+======================================================================
+
+Public:
+- GET /api/classes, GET /api/classes/:id
+- GET /api/classes/:id/images va GET /api/classes/:id/images/:imageId
+- POST /api/classes/:id/enrollment-requests
+- GET/POST /api/classes/:id/comments
+- GET /api/promo
+- POST /api/contacts, POST /api/stats/view
+
+Auth:
+- POST /api/auth/login
+- POST /api/auth/logout (can Bearer token)
+- GET /api/auth/me (can Bearer token)
+
+Attendance:
+- GET /api/attendance/classes
+- GET/PUT /api/attendance/classes/:id
+- GET truyen date=YYYY-MM-DD; PUT gui date va entries gom student_id/status.
+
+Admin:
+- /api/admin/stats, /classes, /classes/:id, /classes/:id/images
+- /api/admin/schedule?week=YYYY-MM-DD
+- PUT /api/admin/schedule/:classId/:sessionDate
+- PUT /api/admin/schedule/:classId/:sessionDate/substitution
+- /api/admin/placement-options, /classes/:id/placement, /classes/:id/students
+- /api/admin/enrollment-requests va approve/reject
+- /api/admin/attendance/summary va /attendance/student/:id
+- /api/admin/tuition, /tuition/:studentId/payment
+- /api/admin/payroll, /payroll/rates, /teacher-lessons
+- /api/admin/comments, /contacts
+
+Teacher:
+- GET/PUT /api/teacher/profile
+- GET /api/teacher/schedule?week=YYYY-MM-DD
+- PUT /api/teacher/schedule/:classId/:sessionDate
+- GET/POST/PUT/DELETE /api/teacher/lessons
+
+======================================================================
+9. VAN HANH, MIGRATION VA TRIỂN KHAI
+======================================================================
+
+Moi truong:
+- Node.js 20.6 tro len va MySQL 8 theo README.
+- Backend doc DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, PORT tu environment.
+- Client dev server tai 5173; API mac dinh tai 4000.
+- Database schema/migrations duoc duy tri trong database/schema.sql va
+  database/migrations/001..013.
+
+Lich su thay doi mo hinh gan day:
+- Migration 009 them lich hoc tuan, gio, phong va trang thai buoi.
+- Migration 010 mo rong mot lop co nhieu thu hoc.
+- Migration 011 them phan cong giao vien day thay theo ngay.
+- Migration 012 gom bang hoc phi vao classes, gom trang thai/day thay vao
+  class_sessions, chuyen lien ket lop hien tai vao students.class_id.
+- Migration 013 them tuoi vao enrollment_requests cu; cot tuoi co the NULL
+  de khong mat du lieu lich su.
+
+Can phan biet:
+- database/schema.sql tao database sach va co DROP TABLE IF EXISTS; khong
+  duoc chay tren database dang co du lieu vi co the xoa bang/du lieu.
+- Database hien huu can nang cap theo dung thu tu migrations, sao luu
+  truoc migration 012 theo README.
+- Data mau trong schema co mot so lop chua co du lieu lich day rieng
+  (thu/gio/phong). Sau khi khoi tao sach, can Admin bo sung lich lop thi
+  lich tuan moi co du lieu de hien thi.
+
+======================================================================
+10. CAC DIEM CAN CHU Y TU REVIEW MA NGUON
+======================================================================
+
+1. Seed va tai khoan huong dan khong khop:
+server/src/seed.js tao admin, giaovienThai, giaovienBinh, giaovienNhi va
+giaovienKhanh, nhung sau do truy van giaovien1 va trogiang1 de gan lop.
+Neu hai username nay khong ton tai, seed loi khi doc id. README lai huong
+dan dang nhap giaovien1/trogiang1. Can dong bo seed, phan cong va README
+truoc khi dung quy trinh seed lam moi moi truong.
+
+2. Sua giao vien tren lop co the khong cap nhat phan cong:
+PUT /api/admin/classes/:id cap nhat teacher_name theo teacher_id duoc chon,
+nhung khong thay doi class_staff. Tao lop moi co them staff ban dau, con
+doi giao vien khi sua lop co the lam ten giao vien hien thi khac voi
+quyen truy cap/lich day thuc te. Can quyet dinh ro teacher_id tren form
+la giao vien chinh va cap nhat class_staff trong transaction, hoac doi ten
+truong/giao dien thanh "giao vien hien thi" neu khong phai phan cong.
+
+3. Tai lieu va hanh vi popup lech nhau:
+README ghi popup hien sau mot phut, nhung PromoPopup.jsx dat
+AD_DELAY_MS = 0. Can thong nhat yeu cau va cau hinh.
+
+4. Cau hinh bao mat hien phu hop demo hon production:
+- CORS cho phep moi origin (*).
+- Token 7 ngay duoc luu trong localStorage, co the bi doc neu website gap
+  loi XSS. Can HTTPS, gioi han origin va xem xet cookie HttpOnly/Secure/
+  SameSite hoac co che token phu hop.
+- Khong thay rate limit cho dang ky, binh luan, lien he va thong ke; cac
+  endpoint cong khai co the bi spam.
+- Mobile dang tro vao IP LAN qua HTTP. Khi phat hanh can thay bang domain
+  HTTPS va cau hinh moi truong thay vi hardcode.
+
+5. Du lieu anh dang nam trong MySQL:
+Gioi han tung anh 2 MB nhung anh BLOB lam tang kich thuoc database va
+backup. Can co quy trinh backup/restore thu nghiem; neu quy mo tang, can
+can nhac object/file storage va luu metadata trong database.
+
+6. Du lieu lien he va binh luan:
+Lien he hien chi doc trong Admin, chua co thao tac xoa; binh luan hien
+cong khai ngay va chi co thao tac xoa, khong co hang doi duyet. Can xac
+nhan day la chinh sach mong muon va quy dinh thoi gian luu du lieu.
+
+7. Gioi han hien tai cua lich lop:
+Mot lop chi co mot cap gio/phong dung chung cho tat ca cac thu. Neu mot
+lop can hoc thu Bay va Chu nhat o gio/phong khac nhau, mo hinh hien tai
+chua bieu dien duoc; can mo rong neu nghiep vu thuc te can lich rieng
+theo thu.
+
+8. Doi soat hoc phi:
+So tien tinh tu attendance present va fee_per_session hien tai. He thong
+khong luu lich su thay doi hoc phi theo thoi diem va tuition_payments chi
+luu paid/unpaid, khong phai phieu thu/so tien/thoi diem thu. Can xac dinh
+co can khoa don gia theo ky, ghi nhan giao dich hay cong no khong.
+
+9. Validate ngay:
+server/src/utils.js isDate dung regex va Date parser don gian; mot so ngay
+khong ton tai co the bi JavaScript chuan hoa. Route teacher/admin lich co
+kiem tra ngay ISO chinh xac hon. Nen dung mot helper ngay hop le thong
+nhat cho cac endpoint.
+
+10. An toan database:
+README huong dan migration theo thu tu, nhung can thuc hien tren ban sao
+thu nghiem truoc, kiem tra row count/foreign key va co backup co the
+restore. schema.sql chi danh cho khoi tao moi, khong phai migration.
+
+======================================================================
+11. DE XUAT UU TIEN
+======================================================================
+
+P0 - Truoc khi dung seed/demo:
+1. Sua username duoc tao va username duoc truy van trong server/src/seed.js.
+2. Dong bo bang tai khoan mau trong README voi tai khoan seed that.
+3. Xac nhan giao vien chinh tren form lop co phai cap nhat class_staff hay
+   chi la ten hien thi; sua luong cap nhat va kiem thu quyen tuong ung.
+
+P1 - Truoc khi van hanh voi nguoi dung that:
+4. Chuyen mobile URL sang cau hinh production HTTPS; gioi han CORS theo
+   domain duoc phep.
+5. Xem xet chinh sach token, rate limiting, bao ve endpoint cong khai,
+   logging va theo doi loi.
+6. Xac nhan chinh sach popup, binh luan, luu tru/xoa lien he va retention.
+7. Bo sung backup tu dong va thu nghiem khoi phuc database/anh BLOB.
+
+P2 - Nang cao tinh ben vung:
+8. Them automated tests cho auth/role, xep lop, duyet dang ky transaction,
+   day thay, diem danh, cong thuc hoc phi va tien cong.
+9. Danh gia mo hinh lich neu moi thu can gio/phong rieng; danh gia yeu cau
+   luu lich su hoc phi va giao dich thanh toan.
+10. Neu can quan tri noi dung lo trinh hoc, dua LEARNING_PATH ra module
+    cau hinh/CMS/API thay vi sua truc tiep Home.jsx.
+
+======================================================================
+12. KET LUAN
+======================================================================
+
+He thong hien tai la ung dung web client-server co database quan he,
+phuc vu ca website cong khai va nghiep vu noi bo. Cac pipeline cot loi
+da duoc ket noi: tiep nhan/duyet dang ky, xep lop, lich tuan/day thay,
+diem danh, hoc phi, tien cong va nhat ky bai day. Mo hinh hien tai da
+duoc chuan hoa mot phan qua migration 012 va bo sung tuoi dang ky tai
+migration 013.
+
+Android hien la kenh mo lai website trong WebView, khong phai ung dung
+native co nghiep vu rieng. Truoc khi van hanh that, cac viec can uu tien
+la dong bo seed/tai khoan, dong bo ten giao vien voi phan cong lop, cau
+hinh HTTPS/CORS/mobile production va quy trinh backup/restore. Cac quy
+tac ve hoc phi, luu tru du lieu ca nhan va chinh sach noi dung cong khai
+nen duoc chot voi don vi van hanh.
+
+Phuong phap: review tinh tren source frontend/backend, schema, migrations,
+README va mobile/App.js. Khong chay ung dung, build hay migration trong
+qua trinh lap tai lieu.
