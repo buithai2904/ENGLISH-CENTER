@@ -42,8 +42,8 @@ React (JavaScript) + Node/Express + MySQL.
 | Vai trò | Tên đăng nhập | Mật khẩu |
 |---|---|---|
 | admin (quản lý) | admin | admin123 |
-| user (giáo viên) | giaovien1 | gv123 |
-| user (trợ giảng) | trogiang1 | tg123 |
+| user (giáo viên) | giaovienThai  | gv1abc |
+| user (trợ giảng) | giaovienBinh | gv2abc |
 
 ## Đối chiếu yêu cầu BTL (phần Website)
 | Yêu cầu | Nơi thực hiện |
