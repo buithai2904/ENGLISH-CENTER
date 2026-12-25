@@ -1,0 +1,334 @@
+ENGLISH CENTER MANAGEMENT SYSTEM
+PROJECT SUMMARY REPORT
+GROUP 6: BUI DUY THAI - 20233875, TRUONG CONG DUC - 20233840, LUU TRI DUNG - 20233842
+
+======================================================================
+1. PROJECT OVERVIEW
+======================================================================
+
+This project is a web-based management system for an English language
+center. It consists of a React website, a Node.js/Express API, a MySQL
+database, and a small Expo mobile application. The mobile application
+currently displays the website inside a WebView; the main business
+functions are implemented by the website and API.
+
+Technology stack:
+- Frontend: React 18, React Router, Vite
+- Backend: Node.js, Express
+- Database: MySQL 8
+- Mobile: React Native, Expo, WebView
+
+======================================================================
+2. MAIN FUNCTIONS
+======================================================================
+
+2.1. Public website
+- View the center's home page, introduction, class list, and class details.
+- View class descriptions, schedules, teacher display names, tuition rates,
+  and class images.
+- Send a class enrollment request with student and parent information.
+- Submit class comments/ratings and general contact messages.
+- View the promotional class pop-up and contribute to website view counts.
+
+2.2. Authentication and access control
+- Sign in and sign out using server-managed sessions and bearer tokens.
+- Provide separate administrator and staff (teacher/teaching assistant)
+  access.
+- Protect restricted pages in the frontend and authorize protected API
+  operations in the backend.
+
+2.3. Administrator functions
+- Create and update classes, class content, class images, tuition per
+  session, schedules, rooms, and promotional status. -> important
+- Manage students and assign students and staff to classes.
+- Review enrollment requests and approve or reject them. Approval creates
+  the student record and assigns the student to the selected class. -> important
+- View center-wide weekly schedules, assign substitute teachers for
+  individual sessions, and update session status. -> important
+- View and manage attendance, enrollment comments, and contact messages.
+- Review monthly tuition summaries and record whether a student's tuition
+  is paid or unpaid. -> important
+- Set monthly compensation rates per staff member and class, and review
+  attendance-based session counts. -> important
+- Review teachers' lesson logs.
+
+2.4. Teacher and teaching assistant functions
+- View weekly schedules for assigned classes and assigned substitute
+  sessions.
+- Update the status of an assigned lesson and record attendance for
+  authorized classes and dates.
+- Update a staff profile and create, update, or remove lesson logs.
+
+2.5. Mobile application
+- Open the web application in a React Native WebView.
+- Support JavaScript, browser storage/cookies, and Android back navigation.
+- Requires the web server to be running and reachable from the phone.
+
+======================================================================
+3. COMPLETION STATUS
+======================================================================
+
+Overall assessment: The main website, API, database schema, and core
+management workflows are implemented in the source code. The project is
+best considered a substantially implemented academic/team project or
+development prototype, not a production-ready public service.
+
+Implemented in the current source:
+- Public class browsing and class details.
+- Enrollment, contact, and comment submission.
+- Role-based login and protected admin/staff workflows.
+- Class, student, staff, and schedule management.
+- Substitute assignments, attendance, monthly tuition summaries,
+  compensation rates, and teacher lesson logs.
+- Database schema and ordered migration scripts.
+- Responsive web styling and a WebView-based mobile shell.
+
+Known limitations and items to verify before a final demonstration or
+production use:
+- The mobile app is a WebView wrapper, not a native implementation of the
+  business workflows. Its configured WEB_URL must match the development
+  computer's current LAN IP.
+- The home-page learning roadmap is static frontend content rather than
+  database-managed content.
+- Tuition status records whether a month is paid/unpaid; it does not store
+  actual payment transactions or amounts received.
+- Teacher compensation uses a fixed monthly rate for each staff/class
+  pair; attendance counts are shown as supporting information.
+- Comments appear publicly after submission; there is no pre-publication
+  moderation workflow.
+- The current source has a mismatch in server/src/seed.js: it creates
+  giaovienThai/giaovienBinh/giaovienNhi/giaovienKhanh, then attempts to
+  look up giaovien1 and trogiang1. The seed command may therefore fail
+  after inserting the first accounts. Verify or correct the seed script
+  before relying on its staff assignments.
+- The promotional pop-up delay is currently configured as zero in the
+  source, although earlier project documentation describes a one-minute
+  delay.
+- A successful frontend production build was verified during development.
+  This report does not claim that every end-to-end workflow has been
+  tested on every member's computer or device.
+- Before real-world use, review security settings, replace sample
+  credentials, configure deployment and HTTPS, back up the database, and
+  test the complete workflows with representative data.
+
+======================================================================
+4. TEAM TASK ASSIGNMENTS
+======================================================================
+
+The assignments below follow the team task table supplied with the
+project.
+
+Member: TRUONG CONG DUC - 20233840
+Responsibilities:
+- Public website
+- Enrollment
+- Public content pages
+- Advertisements/promotional content
+Files/modules listed in the assignment:
+- Home.jsx
+- About.jsx
+- ClassDetail.jsx
+- PromoPopup.jsx
+- AdminModeration.jsx
+- server/src/routes/public.js
+Contribution summary:
+- Developed the initial public-facing pages for parents and visitors,
+  class browsing/details, enrollment-related screens, and promotional
+  pop-up behavior.
+
+Member: BUI DUY THAI - 20233875
+Responsibilities:
+- Teaching schedules
+- Attendance
+- Class statistics
+- Teacher assignments
+- Database construction and optimization
+- Mobile application wrapper
+Files/modules listed in the assignment:
+- AdminClasses.jsx
+- AdminPlacement.jsx
+- AdminSchedule.jsx
+- AdminAttendance.jsx
+- Attendance.jsx
+- TeacherSchedule.jsx
+- TeacherLessons.jsx
+- TeacherProfile.jsx
+- AdminTeacherLessons.jsx
+- mobile/App.js
+- Database construction/optimization (database files)
+Contribution summary:
+- Developed schedule, attendance, class placement, teacher assignment,
+  and lesson-log workflows; worked on database structure and optimization;
+  implemented the mobile WebView entry point.
+
+Member: LUU TRI DUNG - 20233842
+Responsibilities:
+- Authentication and authorization
+- Finance, tuition, and payroll
+- Infrastructure and system structure
+Files/modules listed in the assignment:
+- auth.jsx
+- api.js
+- Login.jsx
+- AdminTuition.jsx
+- AdminPayroll.jsx
+- server/src/auth.js
+- server/src/seed.js
+Contribution summary:
+- Worked on login/authentication, API communication, access control,
+  tuition and payroll workflows, and backend/system infrastructure.
+
+======================================================================
+5. INSTALLATION AND RUNNING GUIDE
+======================================================================
+
+5.1. Requirements
+- Windows 10/11 (commands below use Windows paths and PowerShell/cmd).
+- Git.
+- Node.js 20.6 or later; use an LTS release where possible.
+- MySQL Server 8.
+- MySQL Workbench or MySQL Command Line Client.
+- Optional: Expo Go on a phone for mobile testing.
+
+Check installed tools:
+
+    git --version
+    node --version
+    npm --version
+    mysql --version
+
+5.2. Clone the repository
+
+    git clone https://github.com/buithai2904/ENGLISH-CENTER.git
+    cd ENGLISH-CENTER
+
+There is no root package.json. Install dependencies separately in client,
+server, and mobile, according to which parts you intend to run.
+
+5.3. Create the database
+
+For a new local database, run database/schema.sql using MySQL Workbench,
+or from Command Prompt (cmd) at the repository root:
+
+    mysql -u root -p < database\schema.sql
+
+Enter the local MySQL password when prompted. The schema creates the
+english_center database and sample class/student data.
+
+WARNING: schema.sql contains DROP TABLE statements. Running it against an
+existing database can delete data in the listed tables. Do not run it on a
+database that contains data you need to keep. For an existing installation,
+back up the database and apply database/migrations in order, as documented
+in README.md.
+
+5.4. Configure and run the backend
+
+Open a terminal at the repository root:
+
+    cd server
+    npm ci
+
+The repository currently does not include server/.env.example. Create
+server/.env locally with these settings, replacing the password:
+
+    PORT=4000
+    DB_HOST=localhost
+    DB_USER=root
+    DB_PASSWORD=YOUR_LOCAL_MYSQL_PASSWORD
+    DB_NAME=english_center
+
+Do not commit this file or share the database password. Start the API:
+
+    npm run dev
+
+Keep this terminal open. The API listens on port 4000.
+
+Seed script note: server/src/seed.js currently contains a user-name
+mismatch (see Section 3). The sample admin is inserted before the script
+reaches the mismatched lookup, but the command may exit with an error.
+Resolve this mismatch before using the seed command to configure staff
+assignments. Do not assume the seed command completed successfully.
+
+5.5. Install and run the website
+
+Open a second terminal at the repository root:
+
+    cd client
+    npm ci
+    npm run dev
+
+Open the address printed by Vite, normally:
+
+    http://localhost:5173
+
+Keep both the frontend and backend terminals running. Vite proxies /api
+requests to the backend at localhost:4000.
+
+To create a production frontend bundle, run from the client directory:
+
+    npm run build
+
+5.6. Access the website from another device on the local network
+
+1. On the computer running the project, run `ipconfig`.
+2. Find the IPv4 address of the connected Wi-Fi/Ethernet adapter.
+3. Keep the frontend and backend running.
+4. On another device on the same network, open:
+
+       http://YOUR-LAN-IP:5173
+
+   For example: http://192.168.1.15:5173
+5. If Windows Firewall prompts, allow Node.js on a Private network.
+
+The computer and phone must be able to communicate on the same LAN. VPN
+settings, router client isolation, or firewall rules may block access.
+Use the current LAN IP, not localhost, on another device.
+
+5.7. Run the mobile application (optional)
+
+The mobile app displays the website in a WebView, so start Vite first.
+Update WEB_URL in mobile/App.js to the development computer's current LAN
+address, for example:
+
+    const WEB_URL = 'http://192.168.1.15:5173';
+
+Then, from a third terminal at the repository root:
+
+    cd mobile
+    npm ci
+    npx expo start
+
+Connect the phone and computer to the same Wi-Fi and open the project using
+Expo Go if its version is compatible with the project's Expo SDK. If the
+computer's IP changes, update WEB_URL. Never use localhost as the phone's
+address for the development computer.
+
+5.8. Basic usage
+- Visitors can browse classes and submit enrollment, comments, and contact
+  forms from the public website.
+- Administrators sign in to manage classes, students, assignments,
+  schedules, enrollment requests, attendance, tuition, payroll, and
+  contacts.
+- Teachers/teaching assistants sign in to view assigned schedules, update
+  authorized session status, record attendance, and manage their profile
+  and lesson logs.
+- Login credentials depend on accounts present in the local MySQL
+  database. Use only verified local test accounts; change sample passwords
+  before any deployment.
+
+5.9. Troubleshooting
+- Database connection error: check that MySQL is running, server/.env has
+  the correct values, and schema.sql was loaded.
+- Website API error: confirm the backend is running on port 4000 and Vite
+  is running on port 5173.
+- LAN access failure: use the computer's current LAN IPv4 address, check
+  that both devices share a network, and review Windows Firewall/router
+  settings.
+- Mobile page does not load: confirm WEB_URL is current and the Vite
+  server remains running.
+- Login/seed issue: verify users in the database and account names; review
+  the seed-script mismatch described above.
+
+======================================================================
+END OF REPORT
+======================================================================
